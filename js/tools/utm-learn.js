@@ -73,25 +73,25 @@
     {
       ico: '🟢',
       name: '네이버 검색광고',
-      url: 'https://www.hllcenter.com/product?utm_source=naver&utm_medium=cpc&utm_campaign=spring_sale&utm_term=running_shoes',
+      url: 'https://www.example.com/product?utm_source=naver&utm_medium=cpc&utm_campaign=spring_sale&utm_term=running_shoes',
       desc: '검색 키워드로 유입 → medium은 cpc(클릭당 과금), term에 입찰 키워드(영문 슬러그)를 기록. 한글 키워드는 %인코딩으로 깨져 권장하지 않아요.'
     },
     {
       ico: '🟣',
       name: '메타 (인스타그램)',
-      url: 'https://www.hllcenter.com/event?utm_source=instagram&utm_medium=paid_social&utm_campaign=summer_launch&utm_content=video_a',
+      url: 'https://www.example.com/event?utm_source=instagram&utm_medium=paid_social&utm_campaign=summer_launch&utm_content=video_a',
       desc: '인스타 피드 광고 → medium은 paid_social, content로 A/B 소재 구분.'
     },
     {
       ico: '🔴',
       name: '유튜브 영상광고',
-      url: 'https://www.hllcenter.com/?utm_source=youtube&utm_medium=cpv&utm_campaign=brand_film&utm_content=15s_skip',
+      url: 'https://www.example.com/?utm_source=youtube&utm_medium=cpv&utm_campaign=brand_film&utm_content=15s_skip',
       desc: '유튜브 유료 영상광고 → medium은 cpv. (video로 쓰면 GA4가 \'Organic Video\'로 오분류해 유료가 자연유입으로 잡힘) content로 15초/스킵 버전 구분.'
     },
     {
       ico: '✉️',
       name: '뉴스레터 이메일',
-      url: 'https://www.hllcenter.com/news?utm_source=newsletter&utm_medium=email&utm_campaign=june_weekly&utm_content=top_banner',
+      url: 'https://www.example.com/news?utm_source=newsletter&utm_medium=email&utm_campaign=june_weekly&utm_content=top_banner',
       desc: '이메일 본문 링크 → medium은 email, content로 상단/하단 버튼 위치 구분.'
     }
   ];
@@ -111,13 +111,13 @@
     { kind: 'danger', n: '①', title: '대소문자 혼용', bad: 'utm_source=Naver', good: 'utm_source=naver', note: '값은 대소문자를 구분해 Naver와 naver가 다른 매체로 집계됩니다.' },
     { kind: 'danger', n: '②', title: '띄어쓰기 사용', bad: 'utm_campaign=spring sale', good: 'utm_campaign=spring_sale', note: '공백은 %20으로 깨집니다. 언더스코어(_)나 하이픈(-)으로 연결하세요.' },
     { kind: 'warn', n: '③', title: '네이밍 규칙 없음', bad: 'naver / Naver_SA / 네이버 혼용', good: 'naver 로 통일', note: '같은 매체를 여러 표기로 쓰면 데이터가 쪼개집니다. 팀 규칙표를 만드세요.' },
-    { kind: 'danger', n: '④', title: '내부 링크에 UTM 사용', bad: '자사 메인→이벤트 배너에 UTM', good: '외부 유입에만 UTM', note: '내부 클릭이 새 세션으로 잡혀 원래 유입 소스가 덮어써집니다.' },
+    { kind: 'danger', n: '④', title: '내부 링크에 UTM 사용', bad: '자사 메인→이벤트 배너에 UTM', good: '외부 유입에만 UTM', note: '내부 클릭에 붙은 UTM이 원래 유입 소스·캠페인 값을 덮어써, 성과가 엉뚱한 캠페인으로 잡힙니다.' },
     { kind: 'warn', n: '⑤', title: '필수 파라미터 누락', bad: 'source만 있고 medium 없음', good: 'source·medium·campaign 모두', note: '필수 3개가 빠지면 GA에서 (not set)으로 잡혀 분석이 불가능합니다.' }
   ];
 
   // ── 화면 빌드: 정적 HTML 문자열 생성 ────────────────────
   function utmLearnBuildHTML() {
-    var exampleUrl = 'https://www.hllcenter.com/product?utm_source=naver&utm_medium=cpc&utm_campaign=spring_sale';
+    var exampleUrl = 'https://www.example.com/product?utm_source=naver&utm_medium=cpc&utm_campaign=spring_sale';
 
     // 2. 왜 쓰는가 3가지
     var whyCards = [
@@ -206,7 +206,7 @@
           '<div><b>UTM = 택배 송장번호</b> 라고 생각하세요. 택배에 송장이 붙어야 "어디서 출발해 어떻게 왔는지" 추적되듯, 링크에 UTM 태그를 붙여야 방문자가 <b>어느 광고를 타고 왔는지</b> 정확히 추적할 수 있어요.</div>' +
         '</div>' +
         '<div style="margin-top:14px"><div class="field-hint" style="margin-bottom:6px">예시 URL — 물음표(?) 뒤에 태그들이 붙습니다:</div>' +
-          '<div class="codebox">https://www.hllcenter.com/product<span style="color:var(--primary)">?utm_source=naver&amp;utm_medium=cpc&amp;utm_campaign=spring_sale</span></div>' +
+          '<div class="codebox">https://www.example.com/product<span style="color:var(--primary)">?utm_source=naver&amp;utm_medium=cpc&amp;utm_campaign=spring_sale</span></div>' +
         '</div>' +
         '<div class="field-hint" style="margin:18px 0 8px;font-weight:700;color:var(--text-secondary)">왜 쓰나요? — 이 3가지 때문에:</div>' +
         '<div class="result-grid c3">' + whyCards + '</div>' +

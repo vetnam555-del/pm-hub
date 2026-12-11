@@ -330,41 +330,57 @@
   }
 
   // 합계 + 종합 지표
+  // · 합계(광고비·노출·클릭·전환·매출)는 값이 있는 행을 모두 더한다.
+  // · 비율(CTR·CPC·CVR·CPA·ROAS)은 분자·분모가 둘 다 있는 행끼리만 더해 나눈다.
+  //   (노출이 빈 행의 클릭까지 CTR 분자에 넣으면 1%가 6%로 부풀려진다)
+  // · 전주 대비는 이번 주·전주 값이 둘 다 있는 행끼리만 비교한다(c* = 비교용 이번 주 합).
   function reportTotals(rows) {
-    var t = { cost: 0, imp: 0, clk: 0, cv: 0, rev: 0, pCost: 0, pCv: 0, pRev: 0,
-              hasCost: false, hasImp: false, hasClk: false, hasCv: false, hasRev: false,
-              hasPCost: false, hasPCv: false, hasPRev: false };
+    function sum(field) {
+      var v = 0, has = false;
+      for (var i = 0; i < rows.length; i++) {
+        if (rows[i][field] != null) { v += rows[i][field]; has = true; }
+      }
+      return has ? v : null;
+    }
+    function pairSum(num, den) {
+      var n = 0, d = 0, has = false;
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        if (r[num] != null && r[den] != null) { n += r[num]; d += r[den]; has = true; }
+      }
+      return has ? { n: n, d: d } : null;
+    }
+    function ratio(num, den, mul) {
+      var p = pairSum(num, den);
+      if (!p) return null;
+      var v = reportDiv(p.n, p.d);
+      return v == null ? null : v * (mul || 1);
+    }
+
+    var cmpCost = pairSum('cost', 'pCost');
+    var cmpCv   = pairSum('cv', 'pCv');
+    var cmpRev  = pairSum('rev', 'pRev');
+    // 종합 ROAS 전주 비교: 이번 주·전주 모두 매출·광고비가 있는 행만
+    var rNow = 0, cNow = 0, rPrev = 0, cPrev = 0, hasRoasCmp = false;
     for (var i = 0; i < rows.length; i++) {
       var r = rows[i];
-      if (r.cost != null) { t.cost += r.cost; t.hasCost = true; }
-      if (r.imp  != null) { t.imp  += r.imp;  t.hasImp = true; }
-      if (r.clk  != null) { t.clk  += r.clk;  t.hasClk = true; }
-      if (r.cv   != null) { t.cv   += r.cv;   t.hasCv = true; }
-      if (r.rev  != null) { t.rev  += r.rev;  t.hasRev = true; }
-      if (r.pCost != null) { t.pCost += r.pCost; t.hasPCost = true; }
-      if (r.pCv   != null) { t.pCv   += r.pCv;   t.hasPCv = true; }
-      if (r.pRev  != null) { t.pRev  += r.pRev;  t.hasPRev = true; }
+      if (r.rev != null && r.cost != null && r.pRev != null && r.pCost != null) {
+        rNow += r.rev; cNow += r.cost; rPrev += r.pRev; cPrev += r.pCost; hasRoasCmp = true;
+      }
     }
-    var cost = t.hasCost ? t.cost : null;
-    var imp  = t.hasImp ? t.imp : null;
-    var clk  = t.hasClk ? t.clk : null;
-    var cv   = t.hasCv ? t.cv : null;
-    var rev  = t.hasRev ? t.rev : null;
-    var pCost = t.hasPCost ? t.pCost : null;
-    var pCv   = t.hasPCv ? t.pCv : null;
-    var pRev  = t.hasPRev ? t.pRev : null;
-
-    var ctr = reportDiv(clk, imp); ctr = ctr == null ? null : ctr * 100;
-    var cpc = reportDiv(cost, clk);
-    var cvr = reportDiv(cv, clk); cvr = cvr == null ? null : cvr * 100;
-    var cpa = reportDiv(cost, cv);
-    var roas = reportDiv(rev, cost); roas = roas == null ? null : roas * 100;
-    var pRoas = reportDiv(pRev, pCost); pRoas = pRoas == null ? null : pRoas * 100;
+    var cRoas = null, pRoas = null;
+    if (hasRoasCmp) {
+      cRoas = reportDiv(rNow, cNow); cRoas = cRoas == null ? null : cRoas * 100;
+      pRoas = reportDiv(rPrev, cPrev); pRoas = pRoas == null ? null : pRoas * 100;
+    }
 
     return {
-      cost: cost, imp: imp, clk: clk, cv: cv, rev: rev,
-      pCost: pCost, pCv: pCv, pRev: pRev,
-      ctr: ctr, cpc: cpc, cvr: cvr, cpa: cpa, roas: roas, pRoas: pRoas
+      cost: sum('cost'), imp: sum('imp'), clk: sum('clk'), cv: sum('cv'), rev: sum('rev'),
+      pCost: cmpCost ? cmpCost.d : null, pCv: cmpCv ? cmpCv.d : null, pRev: cmpRev ? cmpRev.d : null,
+      cCost: cmpCost ? cmpCost.n : null, cCv: cmpCv ? cmpCv.n : null, cRev: cmpRev ? cmpRev.n : null,
+      ctr: ratio('clk', 'imp', 100), cpc: ratio('cost', 'clk'), cvr: ratio('cv', 'clk', 100),
+      cpa: ratio('cost', 'cv'), roas: ratio('rev', 'cost', 100),
+      cRoas: cRoas, pRoas: pRoas
     };
   }
 
@@ -487,12 +503,12 @@
     }
 
     var cards = [
-      { label: '💰 총 광고비', value: reportDash(reportWon(t.cost)), badge: deltaBadge(t.cost, t.pCost, { neutral: true }), cls: '' },
+      { label: '💰 총 광고비', value: reportDash(reportWon(t.cost)), badge: deltaBadge(t.cCost, t.pCost, { neutral: true }), cls: '' },
       { label: '👁 총 노출',   value: reportDash(reportInt(t.imp)), unit: '회', badge: '', cls: '' },
       { label: '🖱 총 클릭',   value: reportDash(reportInt(t.clk)), unit: '회', badge: '', cls: '' },
-      { label: '🎯 총 전환',   value: reportDash(reportInt(t.cv)), unit: '건', badge: deltaBadge(t.cv, t.pCv), cls: '' },
-      { label: '🛒 총 매출',   value: reportDash(reportWon(t.rev)), badge: deltaBadge(t.rev, t.pRev), cls: '' },
-      { label: '📈 종합 ROAS', value: reportDash(reportPct(t.roas, 0)), badge: deltaBadgePp(t.roas, t.pRoas), cls: 'primary' },
+      { label: '🎯 총 전환',   value: reportDash(reportInt(t.cv)), unit: '건', badge: deltaBadge(t.cCv, t.pCv), cls: '' },
+      { label: '🛒 총 매출',   value: reportDash(reportWon(t.rev)), badge: deltaBadge(t.cRev, t.pRev), cls: '' },
+      { label: '📈 종합 ROAS', value: reportDash(reportPct(t.roas, 0)), badge: deltaBadgePp(t.cRoas, t.pRoas), cls: 'primary' },
       { label: '💸 종합 CPA',  value: reportDash(reportWon(t.cpa)), badge: '', cls: '' },
       { label: '🔁 CTR / CVR', value: reportDash(reportPct(t.ctr, 2)) + ' / ' + reportDash(reportPct(t.cvr, 2)), badge: '', cls: '' }
     ];
@@ -552,7 +568,7 @@
       '<td class="num">' + reportDash(reportPct(t.cvr, 2)) + '</td>' +
       '<td class="num">' + reportDash(reportWon(t.cpa)) + '</td>' +
       '<td class="num">' + reportDash(reportPct(t.roas, 0)) + '</td>' +
-      '<td class="num">' + deltaCellPp(t.roas, t.pRoas) + '</td>' +
+      '<td class="num">' + deltaCellPp(t.cRoas, t.pRoas) + '</td>' +
       '</tr>';
     html += '</tbody></table></div>';
     return html;
@@ -564,7 +580,7 @@
 
     // (1) 종합 ROAS + WoW (비율 지표 → 퍼센트포인트 pp)
     if (t.roas != null) {
-      var ppRoas = reportWowPp(t.roas, t.pRoas);
+      var ppRoas = reportWowPp(t.cRoas, t.pRoas);
       var roasTxt = '이번 주 종합 ROAS는 <b>' + reportPct(t.roas, 0) + '</b>';
       if (t.cost != null && t.rev != null) {
         roasTxt += ' (광고비 ' + reportWon(t.cost) + ' → 매출 ' + reportWon(t.rev) + ')';
@@ -762,12 +778,12 @@
     L.push('매체: ' + rows.length + '개');
     L.push('');
     L.push('## 📌 요약');
-    L.push('- 총 광고비: ' + pWon(t.cost) + wowStr(t.cost, t.pCost));
+    L.push('- 총 광고비: ' + pWon(t.cost) + wowStr(t.cCost, t.pCost));
     L.push('- 총 노출: ' + pInt(t.imp) + '회');
     L.push('- 총 클릭: ' + pInt(t.clk) + '회');
-    L.push('- 총 전환: ' + pInt(t.cv) + '건' + wowStr(t.cv, t.pCv));
-    L.push('- 총 매출: ' + pWon(t.rev) + wowStr(t.rev, t.pRev));
-    L.push('- 종합 ROAS: ' + pPct(t.roas, 0) + wowPpStr(t.roas, t.pRoas));
+    L.push('- 총 전환: ' + pInt(t.cv) + '건' + wowStr(t.cCv, t.pCv));
+    L.push('- 총 매출: ' + pWon(t.rev) + wowStr(t.cRev, t.pRev));
+    L.push('- 종합 ROAS: ' + pPct(t.roas, 0) + wowPpStr(t.cRoas, t.pRoas));
     L.push('- 종합 CPA: ' + pWon(t.cpa));
     L.push('- CTR / CVR: ' + pPct(t.ctr, 2) + ' / ' + pPct(t.cvr, 2));
     L.push('');

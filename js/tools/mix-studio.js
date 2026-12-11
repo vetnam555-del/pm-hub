@@ -312,7 +312,7 @@
           <div class="mm-doc-title">${esc(p().client||'(광고주 미입력)')} · ${esc(p().title)}</div>
           <div class="mm-doc-sub">${esc(p().start)} ~ ${esc(p().end)}</div>
         </div>
-        <div class="mm-doc-meta"><span>작성 ${esc(p().agency)}</span><span>작성일 ${esc(p().date||'미입력')}</span>
+        <div class="mm-doc-meta"><span>작성 ${esc(p().agency||'미입력')}</span><span>작성일 ${esc(p().date||'미입력')}</span>
           <span>캠페인 ${res.rows.length}개</span></div>
       </div>
 

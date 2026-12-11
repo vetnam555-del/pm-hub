@@ -124,8 +124,8 @@
       ],
       actions: [
         '유입 질 점검 — 고CPA·저전환 매체/세그먼트 비중 확인',
-        '손익분기 ROAS 재확인 — [손익분기·예산] 도구로 목표선 점검',
-        '상품 구성·가격 재검토 — 마진/객단가 변화 반영'
+        '상품 구성·가격 재검토 — 마진/객단가 변화를 반영하고 [손익분기·예산] 도구로 목표 ROAS선 재확인',
+        '전환·매출 추적 점검 — 픽셀/태그 발화·구매 이벤트 금액값·주문 대비 집계 누락 확인'
       ],
       days: [ { id: 'day18', label: '📘 Day 18 · 캠페인 최적화' } ]
     },
@@ -134,17 +134,17 @@
       questions: [
         { id: 'pixel', label: '픽셀/SDK 설치를 확인했나요?', opts: [
           { v: 'no', t: '미확인' }, { v: 'yes', t: '확인함' } ] },
-        { id: 'utm', label: 'UTM 파라미터가 적용돼 있나요?', opts: [
-          { v: 'no', t: '누락 의심' }, { v: 'yes', t: '적용됨' } ] }
+        { id: 'utm', label: '랜딩까지 클릭 ID(gclid·fbclid)·UTM이 유지되나요?', opts: [
+          { v: 'no', t: '유실 의심' }, { v: 'yes', t: '유지됨' } ] }
       ],
       causes: [
         { name: '픽셀/SDK 미설치·오류', desc: '전환 이벤트가 매체로 전달되지 않음' },
-        { name: 'UTM 누락', desc: '유입 출처가 추적되지 않아 매칭 실패' },
+        { name: '클릭 ID·UTM 유실', desc: '리디렉션·단축 URL·앱 전환 중 gclid/fbclid가 빠지면 매체 전환 매칭이 약해지고, UTM이 빠지면 GA4 유입 출처가 (direct)로 잡힘' },
         { name: '어트리뷰션 윈도우', desc: '전환 인정 기간 설정으로 집계 누락/지연' }
       ],
       actions: [
         'Pixel Helper · Tag Assistant로 이벤트 발화 점검',
-        'UTM 점검 — [UTM 빌더] 도구로 파라미터 표준화·검수',
+        '광고 클릭 → 랜딩 주소에 gclid/fbclid·UTM이 남는지 확인 — 리디렉션 정리, [UTM 빌더]로 파라미터 검수',
         '어트리뷰션 윈도우·이중집계 설정 확인'
       ],
       days: [ { id: 'day16', label: '📗 Day 16 · GA4 & 전환 추적' } ]
@@ -321,8 +321,7 @@
       }
       if (a.new === 'yes') {
         lead = { type: 'warn', ico: '🧪', text: '<b>신규 캠페인 학습 기간</b>입니다. 초반 CTR 변동은 정상이에요. ' +
-          '잦은 수정은 학습을 리셋시킬 수 있으니 <b>섣부른 수정은 금지</b>하세요.' };
-        causes = diagReorder(causes, '타겟 미스매치');
+          '잦은 수정은 학습을 리셋시킬 수 있으니 <b>섣부른 수정은 금지</b>하세요. 아래 원인·액션은 학습이 끝난 뒤 점검 순서입니다.' };
       }
     } else if (diagState.symptom === 'cvr') {
       if (a.lp === 'no') {
@@ -333,11 +332,6 @@
         causes = diagReorder(causes, '유입 질 낮음');
       }
     } else if (diagState.symptom === 'budget') {
-      if (a.review === 'no') {
-        causes = diagReorder(causes, '노출 조건 제한');
-        lead = { type: 'warn', ico: '🔍', text: '소재 심사·노출 상태가 미확인입니다. <b>심사 반려/게재 제한</b>이면 ' +
-          '타겟·입찰을 바꿔도 소진되지 않으니 가장 먼저 확인하세요.' };
-      }
       // narrow(타겟 좁음)·bid(입찰가 낮음)는 독립 원인 — 둘 다 yes면 모두 상위 반영.
       // diagReorder는 각각 해당 원인을 맨 앞으로 끌어올리므로, 나중에 호출된 쪽이 최종 1순위가 된다.
       if (a.bid === 'yes') {
@@ -345,6 +339,12 @@
       }
       if (a.narrow === 'yes') {
         causes = diagReorder(causes, '타겟이 너무 좁음');
+      }
+      // 심사 미확인은 타겟·입찰보다 먼저 볼 항목이라 마지막에 끌어올려 1순위로 둔다.
+      if (a.review === 'no') {
+        causes = diagReorder(causes, '노출 조건 제한');
+        lead = { type: 'warn', ico: '🔍', text: '소재 심사·노출 상태가 미확인입니다. <b>심사 반려/게재 제한</b>이면 ' +
+          '타겟·입찰을 바꿔도 소진되지 않으니 가장 먼저 확인하세요.' };
       }
     } else if (diagState.symptom === 'cpa') {
       if (a.new === 'yes') {
@@ -377,8 +377,9 @@
         lead = { type: 'danger', ico: '🚨', text: '픽셀/SDK 설치가 미확인입니다. <b>이게 1순위</b>예요. ' +
           'Pixel Helper·Tag Assistant로 이벤트 발화부터 확인하세요.' };
       } else if (a.utm === 'no') {
-        causes = diagReorder(causes, 'UTM 누락');
-        lead = { type: 'warn', ico: '🔗', text: 'UTM이 누락되면 출처 매칭이 안 됩니다. [UTM 빌더]로 파라미터를 표준화하세요.' };
+        causes = diagReorder(causes, '클릭 ID·UTM 유실');
+        lead = { type: 'warn', ico: '🔗', text: '리디렉션 과정에서 <b>클릭 ID(gclid·fbclid)</b>가 빠지면 매체가 전환을 광고 클릭과 잇지 못합니다. ' +
+          'UTM 누락은 전환 0의 원인이 아니라 <b>GA4 유입 출처</b>가 틀어지는 문제예요. 광고 클릭 후 랜딩 주소를 직접 확인하세요.' };
       }
     }
 

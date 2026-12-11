@@ -19,7 +19,7 @@
   const day = s => { if (!/^\d{4}-\d{2}-\d{2}$/.test(s||'')) return null; const t=Date.parse(s+'T00:00:00Z'); return Number.isFinite(t)&&new Date(t).toISOString().slice(0,10)===s?t:null; };
   const days = (a,b) => day(a)!=null && day(b)!=null && day(b)>=day(a) ? (day(b)-day(a))/86400000+1 : null;
   const row = (id='naver-search') => ({product:id,media:'',campaign:'',device:'전체',goal:id==='meta-leads'?'리드':id.endsWith('-app')?'설치':id==='kakao-message'?'기타':'구매',model:(products.find(p=>p.id===id)||products[1]).model,amount:0,weight:1,locked:false,markup:0,rate:'',ctr:'',cvr:'',aov:'',vtr:'',fixedImpr:'',fixedClicks:'',start:'',end:'',target:'',note:'',source:'직접 입력',sourceDate:'',sourceKind:'가정',approved:false});
-  const plan = () => ({version:1,client:'',title:'미디어믹스 제안',agency:'HLL중앙',date:'',start:'',end:'',budget:10000000,vatMode:'ex',tax:10,scenario:100,margin:'',otherCost:'',rows:[]});
+  const plan = () => ({version:1,client:'',title:'미디어믹스 제안',agency:'',date:'',start:'',end:'',budget:10000000,vatMode:'ex',tax:10,scenario:100,margin:'',otherCost:'',rows:[]});
   // 손익분기 — 광고비를 빼고도 남는지 판정하는 기준선.
   //   손익분기 CPA  = 객단가 × 마진율/100 − 건당 기타 변동비  (= 건당 공헌이익)
   //   손익분기 ROAS = 기타 변동비 0 이면 100 ÷ (마진율/100), 아니면 객단가 ÷ 공헌이익 × 100
@@ -114,6 +114,9 @@
     totals.ctr=div(totals.clicks,totals.impr,100);totals.cpc=div(media,totals.clicks);totals.roas=div(totals.revenue,amount,100);
     totals.conv=new Set(rows.map(r=>r.goal)).size===1?complete('conv'):null;
     totals.cpa=div(amount,totals.conv);
+    // 목적이 섞인 계획은 매출이 일부 행에만 있어 전체 ROAS·CPA를 만들지 않는다 — 조용히 비우지 말고 알린다
+    if(totals.revenue==null&&rows.some(r=>r.revenue!=null)) warnings.push('매출이 계산되지 않은 행(목적이 다르거나 CVR·객단가가 빈 행)이 있어 전체 ROAS는 계산하지 않았습니다. 행별 ROAS를 확인하세요.');
+    if(totals.conv==null&&rows.length>1&&new Set(rows.map(r=>r.goal)).size>1) warnings.push('목적이 다른 행이 섞여 있어 전체 전환·CPA는 합산하지 않았습니다.');
     if(p.vatMode==='in'&&budget!=null&&totals.gross!=null&&totals.gross!==budget) warnings.push('원 단위 VAT 반올림으로 총액이 입력 예산과 '+(totals.gross-budget)+'원 다릅니다.');
     // 손익분기 — 마진율이 있을 때만 판정한다. 계획 전체를 대표할 객단가가 필요해
     // 구매 목적 행들의 '전환 가중 평균 객단가'를 쓴다(행마다 객단가가 다를 수 있다).
@@ -132,6 +135,7 @@
         be.pass=(totals.roas!=null&&be.beRoas!=null)?totals.roas>=be.beRoas:null;
         if(be.unreachable) warnings.push('기타 변동비가 마진금액을 넘어, 광고비가 0이어도 본전 도달이 불가능한 조건입니다.');
         else if(be.pass===false) warnings.push('예상 ROAS가 손익분기 ROAS에 못 미칩니다.');
+        else if(be.pass==null&&be.beRoas!=null) warnings.push('전체 ROAS가 없어 손익분기 통과 여부는 판정하지 않았습니다(손익분기 ROAS '+Math.round(be.beRoas)+'%).');
       } else warnings.push('손익분기 판정에 필요한 구매 전환·객단가가 없어 판정을 생략했습니다.');
     }
     return {rows,totals,expected,be,errors:[...new Set(errors)],warnings:[...new Set(warnings)]};
