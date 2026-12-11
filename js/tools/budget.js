@@ -81,7 +81,7 @@
   // 예산 시뮬레이터 기본 단계 정의
   // 매체 벤치마크 정합 예시값(AOV 70,000 기준 단계 ROAS = CVR×AOV÷CPC):
   //  인지 0.2%·CPC300 → 47% / 고려 0.8%·CPC450 → 124% / 전환 2.5%·CPC650 → 269% / 리텐션 3%·CPC450 → 467%
-  //  → 종합 ROAS 약 220%대로, 마진 30% 본전(약 333%)보다 낮게 잡아 "본전과 비교" 교훈을 주는 보수적 예시값
+  //  → 종합 ROAS 약 200%로, 마진 30% 본전(약 333%)보다 낮게 잡아 "본전과 비교" 교훈을 주는 보수적 예시값
   function budgetDefaultStages() {
     return [
       { key: 'awareness', name: '인지',    ratio: 20, cpc: 300, cvr: 0.2 },
@@ -448,12 +448,12 @@
         if (target >= beRoas) {
           html +=
             '<div class="callout ok"><span class="c-ico">✅</span><div>' +
-            '목표 ROAS <b>' + budgetTrim(target) + '%</b>는 손익분기 <b>' + fmtInt(beRoas) + '%</b>를 넘습니다. 목표를 달성하면 흑자 구간입니다.</div></div>';
+            '목표 ROAS <b>' + budgetTrim(target) + '%</b>는 손익분기 <b>' + budgetTrim(beRoas) + '%</b> 이상입니다. 목표를 달성하면 흑자 구간입니다.</div></div>';
         } else {
           html +=
             '<div class="callout danger"><span class="c-ico">⛔</span><div>' +
-            '목표 ROAS <b>' + budgetTrim(target) + '%</b>는 손익분기 <b>' + fmtInt(beRoas) + '%</b>보다 낮습니다. ' +
-            '이 목표를 달성해도 <b>적자</b>입니다 — 목표를 ' + fmtInt(beRoas) + '% 이상으로 올리세요.</div></div>';
+            '목표 ROAS <b>' + budgetTrim(target) + '%</b>는 손익분기 <b>' + budgetTrim(beRoas) + '%</b>보다 낮습니다. ' +
+            '이 목표를 달성해도 <b>적자</b>입니다 — 목표를 ' + Math.ceil(beRoas - 1e-9) + '% 이상으로 올리세요.</div></div>';
         }
       }
     }
@@ -750,15 +750,18 @@
     });
 
     // 합계(유효 단계만 합산)
-    var sumBudget = 0, sumClicks = 0, sumConv = 0, sumRevenue = 0;
+    // ROAS·CPA는 CPC·CVR이 모두 있어 매출을 계산할 수 있는 단계의 예산만 분모로 쓴다.
+    // (빈 단계 예산까지 넣으면 매출 0으로 취급돼 종합 ROAS가 실제보다 낮게 나온다)
+    var sumBudget = 0, sumClicks = 0, sumConv = 0, sumRevenue = 0, sumBudgetKnown = 0, sumBudgetConv = 0, skipped = 0;
     rows.forEach(function (r) {
       sumBudget += r.budget;
       if (r.clicks != null) sumClicks += r.clicks;
-      if (r.conv != null) sumConv += r.conv;
-      if (r.revenue != null) sumRevenue += r.revenue;
+      if (r.conv != null) { sumConv += r.conv; sumBudgetConv += r.budget; }
+      if (r.revenue != null) { sumRevenue += r.revenue; sumBudgetKnown += r.budget; }
+      else if (r.budget > 0) skipped++;
     });
-    var totalRoas = (sumBudget > 0) ? (sumRevenue / sumBudget * 100) : null;
-    var totalCpa = (sumConv > 0) ? (sumBudget / sumConv) : null;
+    var totalRoas = (sumBudgetKnown > 0) ? (sumRevenue / sumBudgetKnown * 100) : null;
+    var totalCpa = (sumConv > 0) ? (sumBudgetConv / sumConv) : null;
 
     // ── 종합 요약 타일 ── (결론 지표는 종합 ROAS 1개만 primary)
     var html = '<div class="result-grid c3">';
@@ -767,7 +770,7 @@
         '<div class="m-label">📈 종합 ROAS</div>' +
         '<div class="m-value">' + (totalRoas != null ? fmtInt(totalRoas) : '–') +
           (totalRoas != null ? '<span class="unit">%</span>' : '') + '</div>' +
-        '<div class="m-sub">매출 ÷ 예산</div>' +
+        '<div class="m-sub">' + (skipped > 0 ? '매출 ÷ 예산 (CPC·CVR 빈 ' + skipped + '개 단계 제외)' : '매출 ÷ 예산') + '</div>' +
       '</div>';
     html +=
       '<div class="metric">' +

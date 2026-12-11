@@ -15,9 +15,9 @@
 - 기존 Google/Meta 벤치마크는 미검증 과거 참고값입니다. 제출 전 재검토가 필요합니다.
 - 기술 검수/제약/후속 개선: [검수 기록](docs/mediamix-audit-20260907.md).
 
-`node --test tests/mix-engine.test.cjs tests/mix-additions.test.cjs`로 계산 테스트(54개)를 실행합니다. ExcelJS 4.4.0(MIT)는 엑셀 작업 시 로컬 번들에서만 로드합니다.
+`node --test tests/mix-engine.test.cjs tests/mix-additions.test.cjs tests/mix-autoplan.test.cjs`로 계산 테스트(90개)를 실행합니다. 배포 워크플로도 같은 3개 파일을 먼저 돌립니다. ExcelJS 4.4.0(MIT)는 엑셀 작업 시 로컬 번들에서만 로드합니다.
 
-HLL중앙 퍼포먼스마케팅팀 인턴/주니어를 위한 **실무 작업대 + 온보딩 허브**입니다.
+퍼포먼스 마케팅 인턴/주니어를 위한 **실무 작업대 + 온보딩 허브**입니다.
 빌드 없이 바로 열리는 순수 정적 사이트(HTML/CSS/JS)이며, GitHub Pages로 배포됩니다.
 
 ## ✨ 구성
@@ -64,11 +64,12 @@ python -m http.server 8777
 ## 📁 구조
 ```
 index.html
-css/   base.css · beginner.css · tools.css
+css/   base.css · beginner.css · tools.css · mix-studio.css
 manifest.webmanifest · sw.js · assets/(PWA 아이콘)
 js/    app.js(라우터·검색·데이터관리·헬퍼) · curriculum.js(커리큘럼·참고 데이터)
-js/data/   mediamix-data.js(구글·Meta 업종 벤치마크 — 순수 데이터)
-js/tools/  kpi · utm · budget · mediamix · report · diagnose · abtest · bid · pacing · utm-learn
+js/data/   mediamix-data.js(구글·Meta 업종 벤치마크) · kr-benchmarks.js(국내 매체 참고 단가) — 순수 데이터
+js/tools/  kpi · utm · budget · report · diagnose · abtest · bid · pacing · utm-learn
+           mix-engine · mix-autoplan · mix-studio · mix-workbook · benchmark-lookup (미디어믹스)
 ```
 
 ## 📊 미디어믹스 벤치마크 데이터
@@ -90,7 +91,7 @@ js/tools/  kpi · utm · budget · mediamix · report · diagnose · abtest · b
 
 ## 🧾 미디어믹스 — 파일 구성
 
-미디어믹스 화면은 **mix-studio** 가 그린다. `mediamix.js` 는 벤치마크 페이지의 참고표만 담당한다.
+미디어믹스 화면은 **mix-studio** 가 그린다. 벤치마크 페이지의 업종별 참고표는 `benchmark-lookup.js` 가 담당한다.
 
 | 파일 | 역할 |
 |------|------|
@@ -102,8 +103,7 @@ js/tools/  kpi · utm · budget · mediamix · report · diagnose · abtest · b
 | `js/data/kr-benchmarks.js` | 국내 매체 참고 단가(네이버·카카오·크리테오 등) — 단가·CTR만, 전환 지표 없음 |
 | `js/data/mediamix-data.js` | 구글·Meta 업종 참고값(공개) |
 
-> `mediamix.js` 에 있던 플래너 UI 약 1,000줄은 mix-studio 가 진입점을 덮어써서 **실행되지 않는 죽은 코드**였다.
-> 걷어냈다(1,257줄 → 149줄). 미디어믹스 화면을 고칠 일이 생기면 `mix-studio.js` 를 본다.
+> 예전 `mediamix.js`(플래너 UI)는 실행되지 않는 죽은 코드라 걷어냈다. 미디어믹스 화면을 고칠 일이 생기면 `mix-studio.js` 를 본다.
 
 ### 업종 분류 통합 · 전 업종 대체
 
@@ -198,4 +198,4 @@ Pages 가 `gh-pages` 브랜치를 빌드해 게시한다. 보통 1~2분 걸린�
 > `Resource not accessible by integration` 으로 실패한다(2026-07-27 확인).
 
 ---
-© 2026 HLL중앙 퍼포먼스마케팅팀 · 내부 교육용
+© 2026 PM Hub · 교육용

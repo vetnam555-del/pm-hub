@@ -128,6 +128,7 @@
 
       if (tcpa == null || cvr == null) {
         out.innerHTML = bidEmptyState('<b>목표 CPA</b>와 <b>예상 전환율(CVR)</b>을 입력하면<br>클릭당 최대 입찰가를 계산합니다.');
+        bidSaveState(); // 입력 중인 값도 저장(새로고침 시 유실 방지)
         return;
       }
 
@@ -165,6 +166,7 @@
 
       if (troas == null || aov == null || cvr2 == null) {
         out.innerHTML = bidEmptyState('<b>목표 ROAS</b>·<b>객단가(AOV)</b>·<b>예상 전환율(CVR)</b>을 입력하면<br>허용 CPA와 클릭당 최대 입찰가를 계산합니다.');
+        bidSaveState(); // 입력 중인 값도 저장(새로고침 시 유실 방지)
         return;
       }
 
@@ -198,6 +200,8 @@
         + '공식: 허용CPA = AOV ÷ (목표ROAS ÷ 100) = ' + fmtInt(aov) + '원 ÷ ' + fmtPct(troas, 0) + ' = ' + fmtWon(allowCpa) + '\n'
         + '       최대 CPC = 허용CPA × (CVR ÷ 100) = ' + fmtInt(allowCpa) + '원 × ' + fmtPct(cvr2) + ' = ' + fmtWon(maxCpc2) + '\n'
         + '입력: 목표 ROAS ' + fmtPct(troas, 0) + ', 객단가(AOV) ' + fmtWon(aov) + ', 예상 전환율(CVR) ' + fmtPct(cvr2);
+      // 목표 ROAS를 배수(예: 4 = 400%)로 넣은 실수 방지
+      if (troas < 10) html2 += '<div class="callout warn"><span class="c-ico">⚠️</span><div>목표 ROAS는 <b>%</b>로 입력합니다. ' + fmtPct(troas, 0) + '가 아니라 매출이 광고비의 ' + troas + '배(' + Math.round(troas * 100) + '%)라는 뜻이었다면 <b>' + Math.round(troas * 100) + '</b>을 입력하세요.</div></div>';
       html2 += bidCopyRowHtml();
 
       out.innerHTML = html2;
