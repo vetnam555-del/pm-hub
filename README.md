@@ -17,7 +17,7 @@
 
 `node --test tests/mix-engine.test.cjs tests/mix-additions.test.cjs`로 계산 테스트(54개)를 실행합니다. ExcelJS 4.4.0(MIT)는 엑셀 작업 시 로컬 번들에서만 로드합니다.
 
-HLL중앙 퍼포먼스마케팅팀 인턴/주니어를 위한 **실무 작업대 + 온보딩 허브**입니다.
+퍼포먼스 마케팅 인턴/주니어를 위한 **실무 작업대 + 온보딩 허브**입니다.
 빌드 없이 바로 열리는 순수 정적 사이트(HTML/CSS/JS)이며, GitHub Pages로 배포됩니다.
 
 ## ✨ 구성
@@ -76,7 +76,7 @@ js/tools/  kpi · utm · budget · mediamix · report · diagnose · abtest · b
 `js/data/mediamix-data.js` 한 파일이 **미디어믹스 플래너**와 **매체 벤치마크 ② 업종별 실측표**를
 동시에 먹인다. 수치를 갱신할 땐 이 파일의 `rows` 만 갈아끼우면 두 화면에 함께 반영된다.
 
-- 출처: 플레이디 재직 시 제작한 *구글 Ads / Meta Ads 미디어믹스 간편 플래너(2024~2025)* PWA 원본 데이터
+- 출처: 직접 만든 *구글 Ads / Meta Ads 미디어믹스 간편 플래너(2024~2025)* PWA 원본 데이터
 - 구글: 업종 19 × 디바이스 2(MO/PC) × 채널 7 = **195행**
 - Meta: 업종 17 × 통합 × 목표 7 = **119행**
 - 행 형식: `[업종, 디바이스, 채널ID, CPC, CTR(%), CPM, CPV, VTR(%), CPI]` — `null` = 데이터 없음
@@ -198,4 +198,4 @@ Pages 가 `gh-pages` 브랜치를 빌드해 게시한다. 보통 1~2분 걸린�
 > `Resource not accessible by integration` 으로 실패한다(2026-07-27 확인).
 
 ---
-© 2026 HLL중앙 퍼포먼스마케팅팀 · 내부 교육용
+© 2026 PM Hub · 교육용

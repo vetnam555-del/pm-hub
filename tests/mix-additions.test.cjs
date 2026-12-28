@@ -71,20 +71,20 @@ test('compute: 구매 전환이 없으면 판정을 생략하고 알린다', () 
 // ── 성과 리포트 붙여넣기 ────────────────────────────────
 const REPORT = [
   '매체\t캠페인\timps\tclick\tspending\tCTR\tCPC\tCPM\toder\trevenue\tCVR\tROAS\tAOV',
-  '카카오비즈보드\t온라인_신발_트래픽\t2064155\t33196\t2104344\t1.61%\t63\t1019\t61\t9001900\t0.18%\t427.78%\t147572',
-  '메타\t온라인_신발_트래픽\t549394\t45392\t2287736\t8.26%\t50\t4164\t29\t4825000\t0.06%\t210.91%\t166379'
+  '카카오비즈보드\t예시_신발_트래픽\t2000000\t32000\t2000000\t1.60%\t63\t1000\t60\t9000000\t0.19%\t450.00%\t150000',
+  '메타\t예시_신발_트래픽\t500000\t40000\t2000000\t8.00%\t50\t4000\t30\t4800000\t0.08%\t240.00%\t160000'
 ].join('\n');
 
 test('parseReport: 매체명을 상품 id 로 매칭한다', () => {
-  const r = E.parseReport(REPORT, { brand: '뉴발란스', sourceDate: '2026-01-31' });
+  const r = E.parseReport(REPORT, { brand: '예시 브랜드', sourceDate: '2026-01-31' });
   assert.equal(r.error, undefined);
   assert.deepEqual(r.pack.benchmarks.map(b => b.product), ['kakao-biz', 'meta-traffic']);
 });
 test('parseReport: 퍼센트 표기(0.18%)를 소수로 오인하지 않는다', () => {
-  const r = E.parseReport(REPORT, { brand: '뉴발란스' });
-  assert.ok(Math.abs(r.pack.benchmarks[0].cvr-61/33196*100)<1e-6);
-  assert.ok(Math.abs(r.pack.benchmarks[1].cvr-29/45392*100)<1e-6);
-  assert.ok(Math.abs(r.pack.benchmarks[0].ctr-33196/2064155*100)<1e-6);
+  const r = E.parseReport(REPORT, { brand: '예시 브랜드' });
+  assert.ok(Math.abs(r.pack.benchmarks[0].cvr-60/32000*100)<1e-6);
+  assert.ok(Math.abs(r.pack.benchmarks[1].cvr-30/40000*100)<1e-6);
+  assert.ok(Math.abs(r.pack.benchmarks[0].ctr-32000/2000000*100)<1e-6);
 });
 test('parseReport: 소수 표기(0.0161)는 퍼센트로 환산한다', () => {
   const r = E.parseReport('매체\tCPC\tCTR\n메타\t50\t0.0161', { brand: 'B',percentUnit:'fraction' });
@@ -92,12 +92,12 @@ test('parseReport: 소수 표기(0.0161)는 퍼센트로 환산한다', () => {
 });
 test('parseReport: 원자료만 있어도 CTR·CPC·CPM·CVR·AOV 를 역산한다', () => {
   const r = E.parseReport(
-    '매체\timps\tclick\tspending\torder\trevenue\n네이버 GFA\t872439\t12000\t2000000\t20\t3000000',
+    '매체\timps\tclick\tspending\torder\trevenue\n네이버 GFA\t800000\t12000\t2000000\t20\t3000000',
     { brand: 'B' });
   const b = r.pack.benchmarks[0];
   assert.equal(b.product, 'naver-gfa');
   assert.ok(Math.abs(b.rate-2000000/12000)<1e-6);
-  assert.ok(Math.abs(b.ctr-12000/872439*100)<1e-6);
+  assert.ok(Math.abs(b.ctr-12000/800000*100)<1e-6);
   assert.ok(Math.abs(b.cvr-20/12000*100)<1e-6);
   assert.equal(b.aov, 150000);                     // 3,000,000 ÷ 20
 });
@@ -109,7 +109,7 @@ test('parseReport: CPM 과금 상품은 rate 에 CPM 을 담는다', () => {
   assert.equal(b.rate, 2000);                      // 2,000,000 ÷ 1,000,000 × 1000
 });
 test('parseReport: 결과 팩이 기존 검증을 통과한다', () => {
-  const r = E.parseReport(REPORT, { brand: '뉴발란스', sourceDate: '2026-01-31' });
+  const r = E.parseReport(REPORT, { brand: '예시 브랜드', sourceDate: '2026-01-31' });
   assert.doesNotThrow(() => E.validatePack(r.pack));
 });
 test('parseReport: 브랜드명이 없으면 거부한다', () => {
@@ -126,7 +126,7 @@ test('parseReport: 단가를 만들 수 없는 행은 건너뛴다', () => {
   assert.ok(r.skipped[0].includes('단가 없음'));
 });
 test('parseReport: 합계 행은 제외한다', () => {
-  const r = E.parseReport(REPORT + '\n합계\t\t2613549\t78588\t4392080\t\t\t\t90\t13826900\t\t\t', { brand: 'B' });
+  const r = E.parseReport(REPORT + '\n합계\t\t2500000\t72000\t4000000\t\t\t\t90\t13800000\t\t\t', { brand: 'B' });
   assert.equal(r.pack.benchmarks.length, 2);
 });
 test('parseReport: CSV 도 읽는다', () => {
@@ -134,7 +134,7 @@ test('parseReport: CSV 도 읽는다', () => {
   assert.equal(r.pack.benchmarks[0].rate, 100);
 });
 test('parseReport: id 가 중복되지 않는다', () => {
-  const r = E.parseReport(REPORT, { brand: '뉴발란스' });
+  const r = E.parseReport(REPORT, { brand: '예시 브랜드' });
   const ids = r.pack.benchmarks.map(b => b.id);
   assert.equal(new Set(ids).size, ids.length);
 });

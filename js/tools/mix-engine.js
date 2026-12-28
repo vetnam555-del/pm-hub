@@ -19,7 +19,7 @@
   const day = s => { if (!/^\d{4}-\d{2}-\d{2}$/.test(s||'')) return null; const t=Date.parse(s+'T00:00:00Z'); return Number.isFinite(t)&&new Date(t).toISOString().slice(0,10)===s?t:null; };
   const days = (a,b) => day(a)!=null && day(b)!=null && day(b)>=day(a) ? (day(b)-day(a))/86400000+1 : null;
   const row = (id='naver-search') => ({product:id,media:'',campaign:'',device:'전체',goal:id==='meta-leads'?'리드':id.endsWith('-app')?'설치':id==='kakao-message'?'기타':'구매',model:(products.find(p=>p.id===id)||products[1]).model,amount:0,weight:1,locked:false,markup:0,rate:'',ctr:'',cvr:'',aov:'',vtr:'',fixedImpr:'',fixedClicks:'',start:'',end:'',target:'',note:'',source:'직접 입력',sourceDate:'',sourceKind:'가정',approved:false});
-  const plan = () => ({version:1,client:'',title:'미디어믹스 제안',agency:'HLL중앙',date:'',start:'',end:'',budget:10000000,vatMode:'ex',tax:10,scenario:100,margin:'',otherCost:'',rows:[]});
+  const plan = () => ({version:1,client:'',title:'미디어믹스 제안',agency:'',date:'',start:'',end:'',budget:10000000,vatMode:'ex',tax:10,scenario:100,margin:'',otherCost:'',rows:[]});
   // 손익분기 — 광고비를 빼고도 남는지 판정하는 기준선.
   //   손익분기 CPA  = 객단가 × 마진율/100 − 건당 기타 변동비  (= 건당 공헌이익)
   //   손익분기 ROAS = 기타 변동비 0 이면 100 ÷ (마진율/100), 아니면 객단가 ÷ 공헌이익 × 100
