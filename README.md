@@ -77,7 +77,7 @@ js/tools/  kpi · utm · budget · report · diagnose · abtest · bid · pacing
 `js/data/mediamix-data.js` 한 파일이 **미디어믹스 플래너**와 **매체 벤치마크 ② 업종별 실측표**를
 동시에 먹인다. 수치를 갱신할 땐 이 파일의 `rows` 만 갈아끼우면 두 화면에 함께 반영된다.
 
-- 출처: 플레이디 재직 시 제작한 *구글 Ads / Meta Ads 미디어믹스 간편 플래너(2024~2025)* PWA 원본 데이터
+- 출처: 직접 만든 *구글 Ads / Meta Ads 미디어믹스 간편 플래너(2024~2025)* PWA 원본 데이터
 - 구글: 업종 19 × 디바이스 2(MO/PC) × 채널 7 = **195행**
 - Meta: 업종 17 × 통합 × 목표 7 = **119행**
 - 행 형식: `[업종, 디바이스, 채널ID, CPC, CTR(%), CPM, CPV, VTR(%), CPI]` — `null` = 데이터 없음

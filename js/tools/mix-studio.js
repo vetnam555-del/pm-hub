@@ -22,7 +22,7 @@
   let pasteText='', pasteDate='', pasteKind='실적', pasteIndustry='', pasteNotice='', pasteGoal='구매',pasteUnit='points',pasteCost='net';
   let benchSelection=new Set();
   let autoProblem='';
-  const PASTE_SAMPLE='매체\t캠페인\timps\tclick\tspending\tCTR\tCPC\tCPM\torder\trevenue\tCVR\tROAS\tAOV\n카카오비즈보드\t온라인_트래픽\t2064155\t33196\t2104344\t1.61%\t63\t1019\t61\t9001900\t0.18%\t427.78%\t147572';
+  const PASTE_SAMPLE='매체\t캠페인\timps\tclick\tspending\tCTR\tCPC\tCPM\torder\trevenue\tCVR\tROAS\tAOV\n카카오비즈보드\t예시_트래픽\t2000000\t32000\t2000000\t1.60%\t63\t1000\t60\t9000000\t0.19%\t450.00%\t150000';
   try {const raw=localStorage.getItem(key);if(raw){recoveryRaw=raw;db=E.validateBackup(JSON.parse(raw));recoveryRaw=null;}}catch(_){notice='기존 저장자료 형식 오류: JSON 백업 후 정상 백업을 복원하세요. 기존 원본은 유지됩니다.';}
   const p=()=>db.plan, root=()=>document.getElementById('page-tool-mediamix');
   function initPlan(){
