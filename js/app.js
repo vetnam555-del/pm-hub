@@ -28,6 +28,7 @@ const _renderers = {
   'faq':           () => window.renderFAQ && renderFAQ(),
   'naming':        () => window.renderNaming && renderNaming(),
   'sources':       () => window.renderSources && renderSources(),
+  'refnotes':      () => window.renderRefNotes && renderRefNotes(),
   'qa':            () => window.renderQA && renderQA(),
 };
 
@@ -39,7 +40,7 @@ const PAGE_TITLES = {
   'tool-bid': '📈 적정 입찰가', 'tool-pacing': '⏱️ 예산 페이싱',
   'utm-learn': '🎯 UTM 완전정복', 'media': '📡 매체 가이드', 'glossary': '📖 광고 용어 사전',
   'specs': '📐 소재 규격표', 'faq': '❓ 자주 묻는 질문', 'benchmark': '📊 매체 벤치마크', 'naming': '🏷️ 네이밍 규칙',
-  'sources': '📰 인사이트 소스', 'qa': '💬 현직자 Q&A',
+  'sources': '📰 인사이트 소스', 'refnotes': '🗂️ 레퍼런스 노트', 'qa': '💬 현직자 Q&A',
 };
 
 const VALID_PAGES = new Set(Object.keys(PAGE_TITLES).concat(
@@ -332,6 +333,9 @@ function buildSearchIndex() {
   // 인사이트 소스(뉴스레터·사이트)
   if (typeof sourceData === 'object') sourceData.forEach(s =>
     idx.push({ type: '인사이트 소스', label: s.name, kw: s.name + ' ' + (s.en || '') + ' ' + (s.desc || ''), go: () => showPage('sources') }));
+  // 레퍼런스 노트(콘텐츠 원칙·원 자료)
+  if (typeof refPrinciples === 'object') refPrinciples.forEach(p =>
+    idx.push({ type: '레퍼런스 노트', label: p.title, kw: p.title + ' ' + p.items.join(' ') + ' 카드뉴스 릴스 콘텐츠', go: () => showPage('refnotes') }));
   // 매체 벤치마크(정상 범위) — "GFA CTR 정상 범위" 같은 질문이 바로 걸리도록
   if (typeof benchmarkData === 'object') benchmarkData.forEach(b =>
     idx.push({ type: '벤치마크', label: b.media + ' — CTR ' + b.ctr + ' · CVR ' + b.cvr, kw: b.media + ' ' + b.type + ' ' + b.ctr + ' ' + b.cvr + ' ' + b.cpc + ' ' + b.note + ' 정상 범위 벤치마크', go: () => showPage('benchmark') }));

@@ -22,6 +22,7 @@ const SHELL = [
   './js/tools/mix-studio.js?v=34',
   './js/vendor/exceljs.min.js?v=34',
   './js/curriculum.js?v=34',
+  './js/refnotes.js?v=34',
   './js/data/kr-benchmarks.js?v=34',
   './js/data/mediamix-data.js?v=34',
   './js/tools/kpi.js?v=34',
