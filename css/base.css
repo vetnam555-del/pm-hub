@@ -917,3 +917,6 @@ main {
   }
   html { scroll-behavior: auto; }
 }
+
+/* 표 안 한글이 단어 중간에서 끊기지 않게(모바일 좁은 화면). 긴 영문·URL은 넘치지 않도록 줄바꿈 허용 */
+.styled-table th, .styled-table td, .t-table th, .t-table td { word-break: keep-all; overflow-wrap: break-word; }

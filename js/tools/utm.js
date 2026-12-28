@@ -179,14 +179,31 @@
     return pairs.join('&');
   }
 
-  // 완성 URL 생성 (? 이미 있으면 & 로 연결)
+  // 완성 URL 생성
+  // · #앵커가 있으면 쿼리는 # 앞에 넣는다(# 뒤에 붙으면 GA4가 UTM을 읽지 못한다).
+  // · 랜딩 URL에 이미 utm_* 가 있으면 새 값으로 바꾼다(같은 키가 두 번 들어가지 않게).
+  // · ? 이미 있으면 & 로 연결, ? 로 끝나면 그대로 이어 붙인다.
   function utmBuildUrl(baseUrl, params) {
     var base = (baseUrl == null) ? '' : String(baseUrl).trim();
     var qs = utmBuildQuery(params);
     if (!base) return qs ? '?' + qs : '';
     if (!qs) return base;
-    var sep = base.indexOf('?') >= 0 ? '&' : '?';
-    return base + sep + qs;
+    var hash = '';
+    var hi = base.indexOf('#');
+    if (hi >= 0) { hash = base.slice(hi); base = base.slice(0, hi); }
+    var path = base, query = '';
+    var qi = base.indexOf('?');
+    if (qi >= 0) { path = base.slice(0, qi); query = base.slice(qi + 1); }
+    var setKeys = {};
+    qs.split('&').forEach(function (pair) { setKeys[pair.split('=')[0].toLowerCase()] = true; });
+    var kept = query ? query.split('&').filter(function (pair) {
+      if (!pair) return false;
+      var k = pair.split('=')[0];
+      try { k = decodeURIComponent(k); } catch (e) {}
+      return !setKeys[k.toLowerCase()];
+    }) : [];
+    kept.push(qs);
+    return path + '?' + kept.join('&') + hash;
   }
 
   // 단일 탭의 정규화된 파라미터 객체

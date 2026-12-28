@@ -102,7 +102,7 @@
                 '<div class="input-affix"><input type="text" inputmode="numeric" id="pacingElapsed" placeholder="예: 10"><span class="affix">일</span></div>' +
               '</div>' +
             '</div>' +
-            '<div class="field-hint" style="margin-top:-6px;">전체 기간(예: 30일) 중 오늘까지 지난 일수(예: 10일)</div>' +
+            '<div class="field-hint" style="margin-top:-6px;">전체 기간(예: 30일) 중 소진액을 집계한 날까지 지난 일수(예: 어제까지 마감된 10일)</div>' +
 
             '<div class="field" style="margin-top:14px;">' +
               '<label>현재까지 소진액<span class="req">필수</span></label>' +
@@ -274,9 +274,11 @@
     // ── 페이스 판정 ──
     // 110% 초과: 과속 / 90~110%: 정상 / 90% 미만: 과소
     var paceState = null; // 'over' | 'ok' | 'under'
-    if (pace != null) {
-      if (pace > 110) paceState = 'over';
-      else if (pace >= 90) paceState = 'ok';
+    // 판정은 화면에 보이는 정수(%) 기준 — 110.4%가 '110%'로 보이면서 과속으로 판정되는 혼란 방지
+    var paceShown = (pace != null) ? Math.round(pace) : null;
+    if (paceShown != null) {
+      if (paceShown > 110) paceState = 'over';
+      else if (paceShown >= 90) paceState = 'ok';
       else paceState = 'under';
     }
 
@@ -326,7 +328,8 @@
 
     // 예상 기간말 소진 + 예산 대비 초과/미달
     var projClass = '';
-    if (projectedDiff != null) projClass = (projectedDiff > 0) ? ' bad' : ' good';
+    // 색은 페이스 판정과 맞춘다: 과속=빨강 / 정상=초록 / 과소=중립(미달도 문제라 초록으로 칠하지 않음)
+    if (projectedDiff != null) projClass = (paceState === 'over') ? ' bad' : (paceState === 'ok' ? ' good' : '');
     var projSub;
     if (projected == null) {
       projSub = '경과 일수가 있어야 추정';

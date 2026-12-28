@@ -111,7 +111,7 @@
     { kind: 'danger', n: '①', title: '대소문자 혼용', bad: 'utm_source=Naver', good: 'utm_source=naver', note: '값은 대소문자를 구분해 Naver와 naver가 다른 매체로 집계됩니다.' },
     { kind: 'danger', n: '②', title: '띄어쓰기 사용', bad: 'utm_campaign=spring sale', good: 'utm_campaign=spring_sale', note: '공백은 %20으로 깨집니다. 언더스코어(_)나 하이픈(-)으로 연결하세요.' },
     { kind: 'warn', n: '③', title: '네이밍 규칙 없음', bad: 'naver / Naver_SA / 네이버 혼용', good: 'naver 로 통일', note: '같은 매체를 여러 표기로 쓰면 데이터가 쪼개집니다. 팀 규칙표를 만드세요.' },
-    { kind: 'danger', n: '④', title: '내부 링크에 UTM 사용', bad: '자사 메인→이벤트 배너에 UTM', good: '외부 유입에만 UTM', note: '내부 클릭이 새 세션으로 잡혀 원래 유입 소스가 덮어써집니다.' },
+    { kind: 'danger', n: '④', title: '내부 링크에 UTM 사용', bad: '자사 메인→이벤트 배너에 UTM', good: '외부 유입에만 UTM', note: '내부 클릭에 붙은 UTM이 원래 유입 소스·캠페인 값을 덮어써, 성과가 엉뚱한 캠페인으로 잡힙니다.' },
     { kind: 'warn', n: '⑤', title: '필수 파라미터 누락', bad: 'source만 있고 medium 없음', good: 'source·medium·campaign 모두', note: '필수 3개가 빠지면 GA에서 (not set)으로 잡혀 분석이 불가능합니다.' }
   ];
 

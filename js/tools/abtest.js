@@ -308,11 +308,11 @@
     // ── 복사용 plain text 요약 저장 ──
     var lines = [];
     lines.push('[A/B 유의성 검정]');
-    lines.push('전환율 A: ' + fmtPct(pA * 100) + '% (' + fmtInt(cA) + '/' + fmtInt(nA) + ')');
-    lines.push('전환율 B: ' + fmtPct(pB * 100) + '% (' + fmtInt(cB) + '/' + fmtInt(nB) + ')');
-    lines.push('상대 상승률(uplift): ' + (upStr != null ? upStr + '%' : '–'));
+    lines.push('전환율 A: ' + fmtPct(pA * 100) + ' (' + fmtInt(cA) + '/' + fmtInt(nA) + ')');
+    lines.push('전환율 B: ' + fmtPct(pB * 100) + ' (' + fmtInt(cB) + '/' + fmtInt(nB) + ')');
+    lines.push('상대 상승률(uplift): ' + (upStr != null ? upStr : '–'));
     lines.push('z값: ' + (computable ? z.toFixed(2) : '–') + ' / p-value(양측): ' + (computable ? (pval < 0.001 ? '<0.001' : pval.toFixed(4)) : '–'));
-    lines.push('판정(' + confPct + '% 신뢰수준): ' + verdictLine);
+    lines.push('판정(' + confPct + ' 신뢰수준): ' + verdictLine);
     lines.push('공식: z = (p_B − p_A) ÷ SE,  p = 2 × (1 − Φ(|z|))');
     if (lowSample) lines.push('주의: 한쪽 이상 전환수<30 — 정규근사 신뢰도 낮음, 참고용.');
     abLastSummary = lines.join('\n');

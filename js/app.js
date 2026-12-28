@@ -138,6 +138,9 @@ function a11yEnhance(root) {
   root.querySelectorAll('.week-card[onclick], .day-item[onclick]').forEach(el => {
     if (el.tagName === 'BUTTON') return;
     if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+    // 안에 체크 버튼 등 다른 조작 요소가 있으면 role=button을 붙이지 않는다
+    // (버튼 안의 버튼은 스크린리더가 안쪽 버튼을 읽지 못하게 만든다). Enter/Space 동작은 onclick 기준이라 그대로 유지된다.
+    if (el.querySelector('button, a[href], input, select, textarea')) return;
     if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
   });
 }

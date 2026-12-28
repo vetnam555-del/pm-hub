@@ -460,6 +460,8 @@
       var note2 = '객단가 <b>' + fmtWon(aov) + '</b>에서 ROAS <b>' + fmtPct(troas, 0) + '</b>를 달성하려면 전환 1건당 비용(CPA)을 <b>' + fmtWon(allowCpa) + '</b> 이하로 유지해야 합니다.';
       if (allowCpc != null) note2 += ' 예상 CVR ' + fmtPct(cvr2) + ' 기준 클릭당 비용(CPC)은 <b>' + fmtWon(allowCpc) + '</b> 이하가 목표예요.';
       html2 += '<div class="callout ok"><span class="c-ico">🎯</span><div>' + note2 + '</div></div>';
+      // 목표 ROAS를 배수(예: 4 = 400%)로 넣은 실수 방지 — 10% 미만이면 확인 안내
+      if (troas < 10) html2 += '<div class="callout warn"><span class="c-ico">⚠️</span><div>목표 ROAS는 <b>%</b>로 입력합니다. ' + fmtPct(troas, 0) + '가 아니라 매출이 광고비의 ' + troas + '배(' + Math.round(troas * 100) + '%)라는 뜻이었다면 <b>' + Math.round(troas * 100) + '</b>을 입력하세요.</div></div>';
       out.innerHTML = html2;
     }
   }
